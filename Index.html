@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Activation Report</title>
+<style>
+  :root{--navy:#010a86;--orange:#f7800a;--ink:#14162b;--muted:#5f6478;--bg:#f3f5fb;--card:#fff;--line:#dde1f0;--ok:#1f9d55;--err:#d93a3a;--soft:#eceefb;--r:16px}
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{font-family:'Times New Roman',Times,serif;font-size:17px;background:var(--bg);color:var(--ink);padding-bottom:96px;-webkit-tap-highlight-color:transparent}
+  button{font-family:inherit}
+  header{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+  .hwrap{max-width:1080px;margin:auto;padding:10px 18px;display:flex;align-items:center;gap:14px}
+  .hwrap img{height:48px;width:auto;display:none}
+  .hwrap h1{font-size:18px;margin:0;line-height:1.1}
+  .hwrap small{color:var(--muted);display:block;font-size:12.5px;margin-top:2px}
+  .hwrap .sp{flex:1}
+  .ghost{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 14px;font-size:13px;cursor:pointer;color:var(--ink)}
+  a.ghost{text-decoration:none;display:inline-block}
+  .ghost:hover{background:var(--soft)}
+  main{max-width:1080px;margin:18px auto;padding:0 18px;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px;align-items:start}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px;margin-bottom:16px;box-shadow:0 1px 2px rgba(0,0,0,.03)}
+  .card h2{font-size:15px;margin:0 0 14px;display:flex;align-items:center;gap:10px}
+  .num{width:26px;height:26px;border-radius:50%;background:var(--navy);color:#fff;font-size:13px;display:inline-flex;align-items:center;justify-content:center;flex:none}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  label.f{display:block;font-size:12.5px;color:var(--muted);margin-bottom:6px}
+  input[type=text],input[type=date],input[type=number],select,textarea{width:100%;padding:12px 13px;border:1.5px solid var(--line);border-radius:12px;font-size:16px;background:#fff;color:var(--ink);font-family:inherit;outline:none;transition:border .15s,box-shadow .15s}
+  input:focus,select:focus,textarea:focus{border-color:var(--navy);box-shadow:0 0 0 3px rgba(1,10,134,.12)}
+  .bad{border-color:var(--err)!important;box-shadow:0 0 0 3px rgba(217,58,58,.12)!important}
+  .seg{display:flex;background:#eaecf8;border-radius:12px;padding:4px;gap:4px}
+  .seg button{flex:1;border:0;background:transparent;padding:10px;border-radius:9px;font-size:14px;cursor:pointer;color:var(--muted);font-weight:600}
+  .seg button.on{background:#fff;color:var(--navy);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+  .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px}
+  .stp{border:1.5px solid var(--line);border-radius:14px;padding:10px 12px}
+  .stp .t{font-size:12.5px;color:var(--muted);margin-bottom:6px}
+  .stp .c{display:flex;align-items:center;gap:4px}
+  .stp button{width:34px;height:34px;border-radius:50%;border:0;background:var(--soft);color:var(--navy);font-size:22px;line-height:1;cursor:pointer;flex:none;font-weight:700}
+  .stp button:active{transform:scale(.92)}
+  .stp input{flex:1;width:100%;text-align:center;font-size:20px;font-weight:700;border:0;padding:4px 0;min-width:0;box-shadow:none!important;-moz-appearance:textfield}
+  .stp input::-webkit-outer-spin-button,.stp input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+  .chip{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:9px 14px;font-size:14px;cursor:pointer;color:var(--ink);user-select:none}
+  .chip.on{background:var(--navy);border-color:var(--navy);color:#fff}
+  .chip.on:before{content:"\2713  "}
+  .sub{font-size:12.5px;color:var(--muted);margin:14px 0 6px}
+  .item{display:flex;gap:8px;margin-bottom:8px}
+  .item textarea{min-height:64px;resize:vertical}
+  .item .x{border:0;background:#f5e3e3;color:var(--err);border-radius:12px;width:74px;height:34px;cursor:pointer;font-size:18px}
+  .side{display:flex;flex-direction:column;gap:6px;flex:none}
+  .imp{border:0;background:var(--soft);color:var(--navy);border-radius:12px;padding:8px 6px;font-size:12.5px;font-weight:700;cursor:pointer;width:74px}
+  .imp.undo{background:#fff2d6;color:#8a5a00}
+  .imp:disabled{opacity:.6;cursor:progress}
+  .aibar{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+  .addsub{display:flex;gap:8px;margin-top:8px;align-items:center}
+  .addsub input{flex:1;min-width:0;padding:10px 12px;font-size:15px}
+  .addsub .aibtn{padding:10px 14px}
+  .addsub .ghost{padding:9px 12px}
+  .chk{display:flex;gap:9px;align-items:center;font-size:13.5px;margin-top:12px;cursor:pointer}
+  .chk input{width:18px;height:18px;accent-color:var(--navy)}
+  .aibtn{border:0;background:linear-gradient(135deg,var(--orange),#ffa03a);color:#fff;border-radius:12px;padding:12px 16px;font-size:14px;font-weight:700;cursor:pointer}
+  .aibtn:disabled{opacity:.65;cursor:progress}
+  .aibtn.off{background:#b3b7c8}
+  .add{border:1.5px dashed var(--navy);background:transparent;color:var(--navy);border-radius:12px;padding:10px 14px;cursor:pointer;font-size:14px;font-weight:600}
+  details summary{cursor:pointer;color:var(--navy);font-size:14px;font-weight:600;margin-top:14px}
+  .drop{display:block;border:2px dashed #b7bfe6;border-radius:14px;padding:22px 14px;text-align:center;cursor:pointer;background:#f8f9fe;transition:all .15s}
+  .drop:hover,.drop.over{background:var(--soft);border-color:var(--navy)}
+  .drop b{display:block;color:var(--navy);font-size:15px}
+  .drop span{font-size:12.5px;color:var(--muted)}
+  .drop input{display:none}
+  .thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px;margin-top:12px}
+  .th{position:relative;border-radius:12px;overflow:hidden;aspect-ratio:1;background:#eee}
+  .th img{width:100%;height:100%;object-fit:cover;display:block}
+  .th button{position:absolute;top:5px;right:5px;width:26px;height:26px;border-radius:50%;border:0;background:rgba(0,0,0,.65);color:#fff;cursor:pointer;font-size:14px}
+  .th i{position:absolute;left:6px;bottom:5px;background:rgba(0,0,0,.6);color:#fff;font-style:normal;font-size:11px;border-radius:8px;padding:1px 7px}
+  .count{font-size:12.5px;color:var(--muted);margin-top:8px}
+  .warn{background:#fff6e0;border:1px solid #f1d48a;color:#7a5200;border-radius:12px;padding:10px 12px;font-size:13px;margin-top:12px;display:none}
+  aside{position:sticky;top:78px;align-self:start}
+  .big{font-size:46px;font-weight:800;color:var(--navy);line-height:1}
+  .bar{height:12px;border-radius:999px;background:#dfe3f5;overflow:hidden;display:flex;margin:12px 0 6px}
+  .bar i{display:block;height:100%;transition:width .25s}
+  .leg{display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted)}
+  .kv{display:flex;justify-content:space-between;font-size:14px;padding:8px 0;border-top:1px solid var(--line)}
+  .kv:first-of-type{margin-top:12px}
+  .ready{margin-top:12px;font-size:13px}
+  .ready div{padding:3px 0;color:var(--muted)}
+  .ready div.ok{color:var(--ok)}
+  .ready div:before{content:"\25CB  "}
+  .ready div.ok:before{content:"\25CF  "}
+  .bottom{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);z-index:30}
+  .bwrap{max-width:1080px;margin:auto;padding:12px 18px;display:flex;gap:14px;align-items:center}
+  .mini{font-size:13px;color:var(--muted);flex:1}
+  .mini b{color:var(--navy);font-size:18px}
+  .go{background:linear-gradient(135deg,var(--navy),#1a2bb0);color:#fff;border:0;border-radius:14px;padding:15px 30px;font-size:16px;font-weight:700;cursor:pointer;min-width:220px;box-shadow:0 4px 14px rgba(1,10,134,.35)}
+  .go:disabled{opacity:.7;cursor:progress}
+  .ov{position:fixed;inset:0;background:rgba(8,10,30,.55);display:none;align-items:center;justify-content:center;z-index:50;padding:18px}
+  .ov.show{display:flex}
+  .modal{background:#fff;border-radius:20px;max-width:440px;width:100%;padding:26px;text-align:center;max-height:92vh;overflow:auto}
+  .modal h3{margin:8px 0 6px;font-size:21px}
+  .modal p{color:var(--muted);margin:0 0 16px;font-size:14px;word-break:break-word}
+  .lnk{display:block;text-decoration:none;padding:13px;border-radius:12px;margin-bottom:9px;font-weight:700;font-size:15px}
+  .lnk.p{background:var(--navy);color:#fff}
+  .lnk.s{background:var(--soft);color:var(--navy)}
+  .spin{width:54px;height:54px;border-radius:50%;border:5px solid #dfe3f5;border-top-color:var(--navy);margin:6px auto 12px;animation:sp .8s linear infinite}
+  @keyframes sp{to{transform:rotate(360deg)}}
+  .tick{width:60px;height:60px;border-radius:50%;background:var(--ok);color:#fff;font-size:32px;display:flex;align-items:center;justify-content:center;margin:0 auto}
+  .rec a{display:flex;justify-content:space-between;gap:8px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;margin-bottom:8px;text-decoration:none;color:var(--ink);font-size:14px}
+  .rec a:hover{background:var(--soft)}
+  .notes{position:fixed;right:16px;top:76px;z-index:70;display:flex;flex-direction:column;gap:10px;width:min(390px,calc(100vw - 32px))}
+  .note{background:#fff;border:1px solid var(--line);border-left:6px solid var(--navy);border-radius:14px;padding:12px 14px;box-shadow:0 10px 30px rgba(4,5,64,.18);font-size:14.5px;animation:nin .2s ease-out}
+  .note.error{border-left-color:var(--err)}.note.warn{border-left-color:var(--orange)}.note.ok{border-left-color:var(--ok)}
+  .note b{display:block;font-size:16px;margin-bottom:2px}
+  .note ul{margin:6px 0 0;padding-left:18px;color:var(--muted)}
+  .note .nx{float:right;border:0;background:none;font-size:22px;line-height:1;cursor:pointer;color:var(--muted)}
+  @keyframes nin{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+  @media (max-width:900px){main{grid-template-columns:1fr}aside{display:none}.grid2{grid-template-columns:1fr}.go{min-width:0;flex:1}.hwrap small{display:none}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="hwrap">
+    <img id="logo" alt="Logo">
+    <div><h1>Activation Report</h1><small>Fill in, upload, and get the report in one place</small></div>
+    <div class="sp"></div>
+    <a class="ghost" id="dashBtn" href="#" target="_blank" rel="noopener" style="display:none">Workbook</a>
+    <button class="ghost" id="recentBtn" type="button">Recent</button>
+    <button class="ghost" id="clearBtn" type="button">New</button>
+  </div>
+</header>
+
+<main>
+  <section>
+    <div class="card">
+      <h2><span class="num">1</span>Activation</h2>
+      <div class="grid2">
+        <div><label class="f">Sub-city</label>
+          <select id="subcity"><option>Akaki Kality</option><option selected>Kolfe Keraniyo</option><option value="__add__">+ Add new sub-city...</option></select>
+          <div class="addsub" id="addBox" style="display:none">
+            <input type="text" id="newSub" placeholder="New sub-city name" autocomplete="off">
+            <button type="button" class="aibtn" id="subSave">Add</button>
+            <button type="button" class="ghost" id="subCancel">Cancel</button>
+          </div></div>
+        <div><label class="f">Clinic name</label>
+          <select id="clinicSel"><option value="">Loading clinics...</option></select>
+          <input type="text" id="clinic" placeholder="Type the new clinic name" autocomplete="off" style="display:none;margin-top:8px">
+        </div>
+        <div><label class="f">Woreda</label><select id="woreda"></select></div>
+        <div><label class="f">Reporting personnel</label>
+          <select id="who"></select>
+          <input type="text" id="whoText" placeholder="Type the reporter name" autocomplete="off" style="display:none">
+          <div class="count" id="whoHint" style="display:none">No names for this sub-city yet. Add them in the People tab of the workbook, or type a name now.</div></div>
+        <div><label class="f">Date</label><input type="date" id="date"></div>
+        <div><label class="f">Activity type</label>
+          <div class="seg" id="type"><button type="button" data-v="Activation (In-reach)" class="on">In-reach</button><button type="button" data-v="Activation (Outreach)">Outreach</button></div></div>
+      </div>
+      <div class="warn" id="dupWarn"></div>
+    </div>
+
+    <div class="card">
+      <h2><span class="num">2</span>Reach</h2>
+      <div class="steps" id="steps"></div>
+      <div class="warn" id="reachWarn"></div>
+    </div>
+
+    <div class="card">
+      <h2><span class="num">3</span>Cost</h2>
+      <div class="grid2">
+        <div><label class="f">Refreshment (for the mobilizers)</label><input type="text" id="otherDesc" value="Refreshment"></div>
+        <div><label class="f">Refreshment amount (ETB)</label><input type="number" id="otherAmt" value="2000" inputmode="decimal" min="0"></div>
+        <div><label class="f">The amount is</label><select id="otherMode"><option value="total">Total for all mobilizers</option><option value="each">For each mobilizer</option></select></div>
+      </div>
+      <div class="count" id="refHint"></div>
+      <details><summary>Mobilizer incentive (optional)</summary>
+        <div class="grid2" style="margin-top:12px">
+          <div><label class="f">Quantity</label><input type="number" id="incQty" value="0" inputmode="numeric" min="0"></div>
+          <div><label class="f">Unit cost (ETB)</label><input type="number" id="incUnit" value="0" inputmode="decimal" min="0"></div>
+        </div>
+      </details>
+    </div>
+
+    <div class="card">
+      <h2><span class="num">4</span>Challenges and recommendations</h2>
+      <div class="sub" style="margin-top:0">Tap what applies. The wording changes by itself every time, so reports do not repeat.</div>
+      <div class="chips" id="stock"></div>
+      <div class="sub">Other challenges</div>
+      <div id="chList"></div>
+      <button class="add" type="button" id="addCh">+ Add a challenge</button>
+      <div class="sub" style="margin-top:18px">Other recommendations</div>
+      <div id="rcList"></div>
+      <button class="add" type="button" id="addRc">+ Add a recommendation</button>
+      <div class="count" style="margin-top:14px">If you leave challenges or recommendations empty, the report says that none were raised.</div>
+      <div class="aibar">
+        <button class="aibtn" type="button" id="aiAll">Improve my wording</button>
+        <button class="aibtn" type="button" id="aiRec">Suggest recommendations</button>
+      </div>
+      <label class="chk"><input type="checkbox" id="autoFix" checked> Rewrite my wording with AI automatically when I generate the report</label>
+      <div class="count" id="aiNote">Fixes spelling and grammar mistakes and rewrites your wording so it is clear and ready for the report. Your facts and numbers stay the same.</div>
+    </div>
+
+    <div class="card">
+      <h2><span class="num">5</span>Pictures</h2>
+      <label class="f">Tableau screenshot (goes in section 3)</label>
+      <label class="drop" id="dropT"><input type="file" id="fileT" accept="image/*"><b>Tap or drop the screenshot</b><span>One picture, kept sharp</span></label>
+      <div class="thumbs" id="thT"></div>
+      <label class="f" style="margin-top:18px">Activation pictures (go in section 7, Visual Documentation)</label>
+      <label class="drop" id="dropP"><input type="file" id="fileP" accept="image/*" multiple><b>Tap or drop up to 5 pictures</b><span>Sharp, full quality. Only very large photos are reduced a little</span></label>
+      <div class="thumbs" id="thP"></div>
+      <div class="count" id="pcount"></div>
+    </div>
+  </section>
+
+  <aside>
+    <div class="card">
+      <div class="leg"><span>Total girls reached</span><span id="sumType"></span></div>
+      <div class="big" id="bigTotal">0</div>
+      <div class="bar"><i id="barN" style="background:var(--navy);width:0"></i><i id="barR" style="background:var(--orange);width:0"></i></div>
+      <div class="leg"><span>New <b id="lN">0</b></span><span>Revisit <b id="lR">0</b></span></div>
+      <div class="kv"><span>Mobilizers</span><b id="kM">0</b></div>
+      <div class="kv"><span>Service providers</span><b id="kS">0</b></div>
+      <div class="kv"><span>Total expense</span><b id="kE">0.00</b></div>
+      <div class="kv"><span>Cost for each girl</span><b id="kC">0.00</b></div>
+      <div class="kv"><span>Refreshment for each mobilizer</span><b id="kR">0.00</b></div>
+      <div class="ready" id="ready"></div>
+    </div>
+  </aside>
+</main>
+
+<div class="bottom"><div class="bwrap">
+  <div class="mini"><b id="mTotal">0</b> girls reached<br><span id="mHint">Fill in the form, then generate</span></div>
+  <button class="go" id="go" type="button">Generate report</button>
+</div></div>
+
+<div class="ov" id="busy"><div class="modal"><div class="spin"></div><h3 id="bt">Creating your report</h3><p id="bs">Starting</p></div></div>
+<div class="ov" id="done"><div class="modal">
+  <div class="tick">&#10003;</div><h3>Report is ready</h3><p id="dn"></p>
+  <a class="lnk p" id="lOpen" target="_blank" rel="noopener">Open the report</a>
+  <a class="lnk s" id="lPdf" target="_blank" rel="noopener">Download PDF</a>
+  <a class="lnk s" id="lDocx" target="_blank" rel="noopener">Download Word</a>
+  <a class="lnk s" id="lFolder" target="_blank" rel="noopener">Open Drive folder</a>
+  <a class="lnk s" id="lSheet" target="_blank" rel="noopener" style="display:none">Open in Google Sheets</a>
+  <p id="logmsg" style="margin:4px 0 10px;font-size:13px"></p>
+  <button class="ghost" id="newBtn" type="button" style="margin-top:6px">Start a new report</button>
+</div></div>
+<div class="ov" id="recent"><div class="modal" style="text-align:left"><h3 style="text-align:left">Recent reports</h3><div class="rec" id="recList"><p>Nothing yet.</p></div><button class="ghost" id="recClose" type="button">Close</button></div></div>
+<div class="notes" id="notes" role="status" aria-live="polite"></div>
+<div class="ov" id="confirm"><div class="modal" style="text-align:left"><h3 id="cfT" style="text-align:left"></h3><ul id="cfL" style="color:#5f6478;padding-left:20px;font-size:14.5px"></ul><div style="display:flex;gap:10px;margin-top:16px"><button class="ghost" id="cfNo" type="button">Go back</button><button class="go" id="cfOk" type="button" style="min-width:0;flex:1;padding:12px">Continue</button></div></div></div>
+
+<script>
+(function(){
+  var $ = function(id){return document.getElementById(id);};
+  var S = {stockKeys:[], customChallenges:[''], customRecs:[''], tableau:null, photos:[]};
+  var steppers = [
+    {k:'mobilizers', t:'Mobilizers', min:1, max:20, v:1},
+    {k:'providers', t:'Service providers', min:1, max:5, v:1},
+    {k:'newGirls', t:'New girls', min:0, max:500, v:0},
+    {k:'revisit', t:'Revisit girls', min:0, max:500, v:0},
+    {k:'consent', t:'Consent forms signed', min:0, max:500, v:0}
+  ];
+  var vals = {};
+  function esc(t){return String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+
+  // ---- mock for testing outside Google ----
+  if (typeof google === 'undefined' || !google.script) {
+    window.google = {script:{run:{
+      _s:null,_f:null,
+      withSuccessHandler:function(f){this._s=f;return this;},
+      withFailureHandler:function(f){this._f=f;return this;},
+      getLogo:function(){var s=this._s;setTimeout(function(){s('');},50);},
+      checkDuplicate:function(){var s=this._s;setTimeout(function(){s({exists:false});},100);},
+      getInit:function(){var s=this._s;setTimeout(function(){s({aiReady:true,appUrl:'#',subCities:['Akaki Kality','Kolfe Keraniyo'],people:{'Akaki Kality':[],'Kolfe Keraniyo':['Abel Tesfahun (Duka)','Selam Tesfaye']},clinics:[{name:'Befircot MC',sub:'Kolfe Keraniyo',woreda:3,status:'Active'},{name:'Kality Clinic',sub:'Akaki Kality',woreda:5,status:'Active'}],stock:[{key:'revisit',label:'Mostly revisit girls'},{key:'receipt',label:'Receipt problem'},{key:'gps',label:'GPS location problem'}],recent:[{clinic:'Befircot MC',date:'Nov 28',total:84,url:'#'}]});},200);},
+      getClinicsNow:function(){var s=this._s;setTimeout(function(){s([{name:'Befircot MC',sub:'Kolfe Keraniyo',woreda:3,status:'Active'},{name:'Kality Clinic',sub:'Akaki Kality',woreda:5,status:'Active'}]);},200);},
+      improveTexts:function(p){var s=this._s;setTimeout(function(){s({items:p.items.map(function(i){var t=i.text.trim(); t=t.charAt(0).toUpperCase()+t.slice(1); return /[.!?]$/.test(t)?t:t+'.';})});},700);},
+      suggestRecommendations:function(){var s=this._s;setTimeout(function(){s({items:['Plan the next activation in new areas so more new girls can be reached.']});},700);},
+      addSubCity:function(n){var s=this._s;setTimeout(function(){s({list:['Akaki Kality','Kolfe Keraniyo',n],name:n});},300);},
+      getPeopleNow:function(){var s=this._s;setTimeout(function(){s({'Akaki Kality':['Mulu Alemu'],'Kolfe Keraniyo':['Abel Tesfahun (Duka)']});},200);},
+      generateReport:function(){var s=this._s;setTimeout(function(){s({name:'Activation Report',url:'#',pdfUrl:'#',docxUrl:'#',folderUrl:'#',logged:true,logRow:2,workbookUrl:'#',notes:[]});},1500);}
+    }}};
+  }
+  function run(fn){
+    var args=Array.prototype.slice.call(arguments,1);
+    return new Promise(function(res,rej){
+      var r = google.script.run.withSuccessHandler(res).withFailureHandler(rej);
+      r[fn].apply(r,args);
+    });
+  }
+  function errMsg(e){ return (e&&e.message?e.message:String(e)).replace(/^Error:\s*/,''); }
+
+  // ---- notifications with reasons ----
+  var AI_HELP='The AI helper is off. In the Apps Script editor open Project Settings (gear icon), go to Script properties, click Add script property, enter the name ANTHROPIC_API_KEY and your key as the value, save, then refresh this page.';
+  function notify(type,title,reasons,sticky){
+    var box=$('notes'),n=document.createElement('div'),list=(reasons||[]).filter(Boolean);
+    n.className='note '+type; if(type==='error')n.setAttribute('role','alert');
+    n.innerHTML='<button class="nx" type="button" aria-label="Close">&times;</button><b>'+esc(title)+'</b>'+(list.length?'<ul>'+list.map(function(r){return '<li>'+esc(r)+'</li>';}).join('')+'</ul>':'');
+    n.querySelector('.nx').onclick=function(){n.remove();};
+    box.appendChild(n);
+    while(box.children.length>4)box.firstChild.remove();
+    if(!sticky&&type!=='error')setTimeout(function(){n.remove();},type==='ok'?4000:9000);
+  }
+  function toast(m,type){notify(type||'warn',m);}
+  function friendly(m){
+    m=String(m||'Unknown error');
+    if(/ANTHROPIC_API_KEY|not set up/i.test(m))return AI_HELP;
+    if(/invalid x-api-key|authentication|\(401\)/i.test(m))return 'The API key was rejected. Check the value of ANTHROPIC_API_KEY in Script properties.';
+    if(/permission|authorization|UrlFetchApp/i.test(m))return 'Google needs your permission. Open the script editor, run any function once and accept the permissions.';
+    if(/maximum execution time/i.test(m))return 'It took longer than Google allows. Try with fewer or smaller pictures.';
+    if(/too many times|quota/i.test(m))return 'The Google daily limit was reached. Try again later.';
+    return m;
+  }
+  function fail(title,e){notify('error',title,[friendly(errMsg(e))],true);}
+  function needAi(){
+    if(S.aiReady)return false;
+    notify('warn','The AI helper is not set up yet',['Open your Apps Script project and click Project Settings (the gear icon).','Under Script properties click Add script property.','Name: ANTHROPIC_API_KEY. Value: your Anthropic API key. Click Save script properties.','Refresh this page. The helper turns on by itself.'],true);
+    return true;
+  }
+  function confirmBox(title,reasons,okText){
+    return new Promise(function(res){
+      $('cfT').textContent=title;
+      $('cfL').innerHTML=reasons.map(function(r){return '<li>'+esc(r)+'</li>';}).join('');
+      $('cfOk').textContent=okText||'Continue';
+      var o=$('confirm'); o.classList.add('show');
+      function end(v){o.classList.remove('show');res(v);}
+      $('cfOk').onclick=function(){end(true);}; $('cfNo').onclick=function(){end(false);};
+    });
+  }
+
+  // ---- setup ----
+  var w = $('woreda'); w.innerHTML = '<option value="">Select</option>';
+  for (var i=1;i<=14;i++) w.innerHTML += '<option value="'+i+'">Woreda '+i+'</option>';
+  var today = new Date(); today.setMinutes(today.getMinutes()-today.getTimezoneOffset());
+  $('date').value = today.toISOString().slice(0,10);
+  $('date').max = $('date').value;
+
+  steppers.forEach(function(s){
+    vals[s.k]=s.v;
+    var d=document.createElement('div'); d.className='stp';
+    d.innerHTML='<div class="t">'+s.t+'</div><div class="c"><button type="button" data-d="-1">&minus;</button><input type="number" inputmode="numeric" id="n_'+s.k+'" value="'+s.v+'" min="'+s.min+'" max="'+s.max+'"><button type="button" data-d="1">+</button></div>';
+    $('steps').appendChild(d);
+    var inp=d.querySelector('input');
+    function set(v){ v=Math.max(s.min,Math.min(s.max,Math.round(Number(v)||0))); vals[s.k]=v; inp.value=v; refresh(); }
+    d.querySelectorAll('button').forEach(function(b){b.onclick=function(){set(vals[s.k]+Number(b.dataset.d));};});
+    inp.oninput=function(){ if(inp.value===''){return;} vals[s.k]=Math.max(s.min,Math.min(s.max,Number(inp.value)||0)); refresh(); };
+    inp.onblur=function(){ set(inp.value); };
+    s.set=set;
+  });
+
+  document.querySelectorAll('#type button').forEach(function(b){
+    b.onclick=function(){document.querySelectorAll('#type button').forEach(function(x){x.classList.remove('on');});b.classList.add('on');refresh();};
+  });
+  function typeVal(){return document.querySelector('#type button.on').dataset.v;}
+
+  // ---- challenge / recommendation lists ----
+  S.orig={challenge:[],recommendation:[]}; S.aiReady=true;
+  function ctxText(){ var c=$('clinic').value.trim(); return (c?('Activity at '+c+'. '):'')+typeVal().replace('Activation ','').replace(/[()]/g,'')+' activation.'; }
+  function arrOf(kind){ return kind==='challenge'?S.customChallenges:S.customRecs; }
+  function renderList(id, kind, ph){
+    var arr=arrOf(kind), orig=S.orig[kind], box=$(id); box.innerHTML='';
+    arr.forEach(function(t,i){
+      var d=document.createElement('div'); d.className='item';
+      var ta=document.createElement('textarea'); ta.value=t; ta.placeholder=ph; ta.oninput=function(){arr[i]=ta.value;orig[i]=undefined;save();};
+      var side=document.createElement('div'); side.className='side';
+      var imp=document.createElement('button'); imp.type='button'; imp.className='imp';
+      if(orig[i]!==undefined){
+        imp.textContent='Undo'; imp.classList.add('undo');
+        imp.onclick=function(){arr[i]=orig[i];orig[i]=undefined;drawLists();save();};
+      } else {
+        imp.textContent='Fix wording';
+        imp.onclick=function(){
+          if(needAi())return;
+          if(!arr[i]||!arr[i].trim()){toast('Type something first.');return;}
+          imp.disabled=true; imp.textContent='Working...';
+          run('improveTexts',{items:[{kind:kind,text:arr[i]}],context:ctxText()}).then(function(r){
+            if(r.items[0]!==arr[i]){orig[i]=arr[i]; arr[i]=r.items[0]; notify('ok','Wording fixed',[],false);}
+            else if(r.kept){notify('warn','Wording was not changed',['The AI answer was rejected because it changed a number or added something. Your own text was kept.']);}
+            else {notify('ok','This wording already looks good',[],false);}
+            drawLists(); save();
+          }).catch(function(e){imp.disabled=false;imp.textContent='Fix wording';fail('The AI helper could not finish',e);});
+        };
+      }
+      var x=document.createElement('button'); x.className='x'; x.type='button'; x.innerHTML='&times;';
+      x.onclick=function(){arr.splice(i,1);orig.splice(i,1); if(!arr.length)arr.push(''); drawLists(); save();};
+      side.appendChild(imp); side.appendChild(x);
+      d.appendChild(ta); d.appendChild(side); box.appendChild(d);
+    });
+  }
+  function drawLists(){
+    renderList('chList','challenge','Type a challenge in your own words');
+    renderList('rcList','recommendation','Type a recommendation in your own words');
+  }
+  function busy(btn,on,txt){ btn.disabled=on; if(on){btn._t=btn.textContent;btn.textContent=txt;}else if(btn._t){btn.textContent=btn._t;} }
+  $('aiAll').onclick=function(){
+    if(needAi())return;
+    var jobs=[];
+    S.customChallenges.forEach(function(t,i){ if(t&&t.trim()) jobs.push({kind:'challenge',i:i,text:t}); });
+    S.customRecs.forEach(function(t,i){ if(t&&t.trim()) jobs.push({kind:'recommendation',i:i,text:t}); });
+    if(!jobs.length){toast('Type your challenges or recommendations first.');return;}
+    var b=$('aiAll'); busy(b,true,'Working...');
+    run('improveTexts',{items:jobs.map(function(j){return {kind:j.kind,text:j.text};}),context:ctxText()}).then(function(r){
+      jobs.forEach(function(j,n){ var arr=arrOf(j.kind); if(r.items[n]!==arr[j.i]){ S.orig[j.kind][j.i]=arr[j.i]; arr[j.i]=r.items[n]; } });
+      busy(b,false); drawLists(); save();
+      if(r.kept)notify('warn',r.kept+' item(s) were left as you typed them',['The AI answer for them changed a number or added something, so it was not used.']);
+      else notify('ok','Wording fixed',[],false);
+    }).catch(function(e){busy(b,false);fail('The AI helper could not finish',e);});
+  };
+  $('aiRec').onclick=function(){
+    if(needAi())return;
+    var b=$('aiRec'); busy(b,true,'Thinking...');
+    run('suggestRecommendations',{challenges:S.customChallenges.filter(function(t){return t&&t.trim();}),stockKeys:S.stockKeys,context:ctxText()}).then(function(r){
+      if(S.customRecs.length===1&&!S.customRecs[0].trim()){S.customRecs=[];S.orig.recommendation=[];}
+      r.items.forEach(function(t){S.customRecs.push(t);});
+      busy(b,false); drawLists(); save();
+    }).catch(function(e){busy(b,false);fail('The AI helper could not finish',e);});
+  };
+  $('addCh').onclick=function(){S.customChallenges.push('');S.orig.challenge.push(undefined);drawLists();};
+  $('addRc').onclick=function(){S.customRecs.push('');S.orig.recommendation.push(undefined);drawLists();};
+
+  function drawStock(list){
+    var box=$('stock'); box.innerHTML='';
+    list.forEach(function(s){
+      var c=document.createElement('div'); c.className='chip'+(S.stockKeys.indexOf(s.key)>=0?' on':''); c.textContent=s.label;
+      c.onclick=function(){
+        var i=S.stockKeys.indexOf(s.key);
+        if(i>=0){S.stockKeys.splice(i,1);c.classList.remove('on');}else{S.stockKeys.push(s.key);c.classList.add('on');}
+        save();refresh();
+      };
+      box.appendChild(c);
+    });
+  }
+
+  // ---- pictures (only very large photos are reduced) ----
+  var MAXDIM=2400, KEEP=2.5*1024*1024;
+  function readAsData(file){
+    return new Promise(function(res,rej){var r=new FileReader();r.onload=function(){res(String(r.result));};r.onerror=function(){rej(new Error('Could not read '+(file.name||'file')));};r.readAsDataURL(file);});
+  }
+  function compress(file){
+    return new Promise(function(res,rej){
+      var url=URL.createObjectURL(file), img=new Image();
+      img.onload=function(){
+        var w=img.naturalWidth||img.width, h=img.naturalHeight||img.height, long=Math.max(w,h);
+        var isJpg=file.type==='image/jpeg', isPng=file.type==='image/png';
+        if((isJpg||isPng) && file.size<=KEEP && long<=MAXDIM){
+          URL.revokeObjectURL(url);
+          readAsData(file).then(function(d){res({name:file.name||('picture'+(isPng?'.png':'.jpg')), mime:file.type, data:d.split(',')[1], url:d});}).catch(rej);
+          return;
+        }
+        var sc=Math.min(1,MAXDIM/long);
+        var c=document.createElement('canvas'); c.width=Math.round(w*sc); c.height=Math.round(h*sc);
+        var ctx=c.getContext('2d'); ctx.imageSmoothingQuality='high';
+        var outPng=isPng;
+        if(!outPng){ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);}
+        ctx.drawImage(img,0,0,c.width,c.height);
+        var data=outPng?c.toDataURL('image/png'):c.toDataURL('image/jpeg',0.92);
+        URL.revokeObjectURL(url);
+        var base=(file.name||'picture').replace(/\.[^.]+$/,'');
+        res({name:base+(outPng?'.png':'.jpg'), mime:outPng?'image/png':'image/jpeg', data:data.split(',')[1], url:data});
+      };
+      img.onerror=function(){URL.revokeObjectURL(url);rej(new Error((file.name||'This file')+' could not be read. Use JPG or PNG.'));};
+      img.src=url;
+    });
+  }
+  function payloadMB(){ var n=0; if(S.tableau)n+=S.tableau.data.length; S.photos.forEach(function(p){n+=p.data.length;}); return n/1048576; }
+  function drawThumbs(){
+    var t=$('thT'); t.innerHTML='';
+    if(S.tableau){ t.appendChild(thumb(S.tableau,'Tableau',function(){S.tableau=null;drawThumbs();refresh();})); }
+    var p=$('thP'); p.innerHTML='';
+    S.photos.forEach(function(ph,i){ p.appendChild(thumb(ph,String(i+1),function(){S.photos.splice(i,1);drawThumbs();refresh();})); });
+    $('pcount').textContent=S.photos.length?S.photos.length+' of 5 pictures added  \u00b7  '+payloadMB().toFixed(1)+' MB to upload':'';
+  }
+  function thumb(o,label,rm){
+    var d=document.createElement('div'); d.className='th';
+    d.innerHTML='<img src="'+o.url+'" alt=""><i>'+esc(label)+'</i>'; var b=document.createElement('button'); b.type='button'; b.innerHTML='&times;'; b.onclick=rm; d.appendChild(b); return d;
+  }
+  function addFiles(files, tableau){
+    files=Array.prototype.slice.call(files);
+    if(!files.length)return;
+    if(!tableau){ var room=5-S.photos.length; if(room<=0){toast('You already have 5 pictures.');return;} if(files.length>room){toast('Only the first '+room+' were added.');} files=files.slice(0,room); }
+    else files=files.slice(0,1);
+    Promise.all(files.map(compress)).then(function(out){
+      if(tableau) S.tableau=out[0]; else S.photos=S.photos.concat(out);
+      drawThumbs(); refresh();
+    }).catch(function(e){notify('error','A picture could not be added',[e.message],true);});
+  }
+  function wireDrop(zoneId,inputId,tableau){
+    var z=$(zoneId), i=$(inputId);
+    i.onchange=function(){addFiles(i.files,tableau);i.value='';};
+    ['dragenter','dragover'].forEach(function(ev){z.addEventListener(ev,function(e){e.preventDefault();z.classList.add('over');});});
+    ['dragleave','drop'].forEach(function(ev){z.addEventListener(ev,function(e){e.preventDefault();z.classList.remove('over');});});
+    z.addEventListener('drop',function(e){addFiles(e.dataTransfer.files,tableau);});
+  }
+  wireDrop('dropT','fileT',true); wireDrop('dropP','fileP',false);
+
+  // ---- live summary + gentle warnings ----
+  function money(n){return Number(n).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g,',');}
+  function refreshment(){var a=Number($('otherAmt').value)||0;return $('otherMode').value==='each'?a*vals.mobilizers:a;}
+  function expense(){ return (Number($('incQty').value)||0)*(Number($('incUnit').value)||0)+refreshment(); }
+  function warnings(){
+    var w=[],t=vals.newGirls+vals.revisit;
+    if(vals.consent>t&&t>0)w.push('Consent forms ('+vals.consent+') are more than girls reached ('+t+').');
+    if(t>0&&vals.mobilizers>0&&t/vals.mobilizers>40)w.push('That is '+Math.round(t/vals.mobilizers)+' girls for each mobilizer. Check the numbers.');
+    if(vals.mobilizers>0&&refreshment()/vals.mobilizers>5000)w.push('Refreshment is '+money(refreshment()/vals.mobilizers)+' ETB for each mobilizer. Check the amount.');
+    return w;
+  }
+  function refresh(){
+    var n=vals.newGirls, r=vals.revisit, t=n+r;
+    $('bigTotal').textContent=t; $('mTotal').textContent=t;
+    $('lN').textContent=n; $('lR').textContent=r;
+    $('barN').style.width=t?(n/t*100)+'%':'0'; $('barR').style.width=t?(r/t*100)+'%':'0';
+    $('kM').textContent=vals.mobilizers; $('kS').textContent=vals.providers;
+    var exp=expense();
+    $('kE').textContent=money(exp)+' ETB'; $('kC').textContent=t?money(exp/t)+' ETB':'0.00 ETB';
+    $('kR').textContent=money(vals.mobilizers?refreshment()/vals.mobilizers:0)+' ETB';
+    $('refHint').textContent='Refreshment total: '+money(refreshment())+' ETB for '+vals.mobilizers+' mobilizer'+(vals.mobilizers===1?'':'s')+'.';
+    $('sumType').textContent=typeVal().indexOf('Out')>0?'Outreach':'In-reach';
+    var checks=[['Clinic name',!!$('clinic').value.trim()],['Woreda',!!$('woreda').value],['Date',!!$('date').value],['Reporting personnel',!!whoValue()],['Girls reached',t>0],['Activation pictures',S.photos.length>0]];
+    $('ready').innerHTML=checks.map(function(c){return '<div class="'+(c[1]?'ok':'')+'">'+c[0]+'</div>';}).join('');
+    var miss=checks.slice(0,5).filter(function(c){return !c[1];}).length;
+    $('mHint').textContent=miss?miss+' required item'+(miss>1?'s':'')+' left':'Ready to generate';
+    var ww=warnings(), rw=$('reachWarn'); rw.style.display=ww.length?'block':'none'; rw.innerHTML=ww.map(esc).join('<br>');
+    save();
+  }
+  ['clinic','woreda','date','otherDesc','otherAmt','otherMode','incQty','incUnit'].forEach(function(id){$(id).addEventListener('input',function(){this.classList.remove('bad');refresh();});$(id).addEventListener('change',refresh);});
+
+  // tells you if this clinic and date already has a report (it will be replaced)
+  var dupT;
+  function checkDup(){
+    clearTimeout(dupT);
+    dupT=setTimeout(function(){
+      var c=$('clinic').value.trim(), d=$('date').value, s=$('subcity').value; if(s==='__add__') s=prevSub;
+      var box=$('dupWarn'); if(!c||!d){box.style.display='none';return;}
+      run('checkDuplicate',c,d,s).then(function(r){
+        if(r&&r.exists){box.style.display='block';box.textContent='A report for this clinic and date already exists ('+r.total+' girls). Generating again will replace it.';}
+        else box.style.display='none';
+      }).catch(function(){box.style.display='none';});
+    },600);
+  }
+  ['clinic','date'].forEach(function(id){$(id).addEventListener('input',checkDup);$(id).addEventListener('change',checkDup);});
+
+  // ---- draft saved on this device ----
+  var KEY='activationDraft_v1';
+  function save(){
+    try{ localStorage.setItem(KEY,JSON.stringify({clinic:$('clinic').value,subCity:($('subcity').value==='__add__'?prevSub:$('subcity').value),who:whoValue(),woreda:$('woreda').value,date:$('date').value,type:typeVal(),vals:vals,otherDesc:$('otherDesc').value,otherAmt:$('otherAmt').value,otherMode:$('otherMode').value,incQty:$('incQty').value,incUnit:$('incUnit').value,stockKeys:S.stockKeys,ch:S.customChallenges,rc:S.customRecs})); }catch(e){}
+  }
+  function load(){
+    try{
+      var d=JSON.parse(localStorage.getItem(KEY)||'null'); if(!d)return;
+      $('clinic').value=d.clinic||''; $('woreda').value=d.woreda||''; window._draftSub=d.subCity||''; window._draftWho=d.who||''; if(d.date)$('date').value=d.date;
+      document.querySelectorAll('#type button').forEach(function(b){b.classList.toggle('on',b.dataset.v===d.type);}); if(!document.querySelector('#type button.on'))document.querySelector('#type button').classList.add('on');
+      steppers.forEach(function(s){ if(d.vals&&d.vals[s.k]!=null) s.set(d.vals[s.k]); });
+      $('otherDesc').value=d.otherDesc||'Refreshment'; $('otherAmt').value=d.otherAmt||'2000'; $('otherMode').value=d.otherMode||'total'; $('incQty').value=d.incQty||'0'; $('incUnit').value=d.incUnit||'0';
+      S.stockKeys=d.stockKeys||[]; S.customChallenges=(d.ch&&d.ch.length)?d.ch:['']; S.customRecs=(d.rc&&d.rc.length)?d.rc:[''];
+    }catch(e){}
+  }
+  function reset(){
+    try{localStorage.removeItem(KEY);}catch(e){}
+    $('clinic').value=''; $('woreda').value=''; $('otherDesc').value='Refreshment'; $('otherMode').value='total'; $('otherAmt').value='2000'; $('incQty').value='0'; $('incUnit').value='0';
+    document.querySelectorAll('#type button').forEach(function(b,i){b.classList.toggle('on',i===0);});
+    steppers.forEach(function(s){s.set(s.v);});
+    S.stockKeys=[]; S.customChallenges=['']; S.customRecs=['']; S.orig={challenge:[],recommendation:[]}; S.tableau=null; S.photos=[];
+    $('dupWarn').style.display='none';
+    drawClinicSel(); drawLists(); drawThumbs(); drawStock(window._stock||[]); refresh(); window.scrollTo({top:0,behavior:'smooth'});
+  }
+  $('clearBtn').onclick=function(){confirmBox('Start a new report?',['The form, typed text and pictures will be cleared.'],'Clear').then(function(ok){if(ok)reset();});};
+  $('newBtn').onclick=function(){ $('done').classList.remove('show'); reset(); };
+
+  // ---- clinics dropdown (fed by the Clinics tab of the workbook) ----
+  var C=[];
+  function curSub(){ var s=$('subcity').value; return s==='__add__'?prevSub:s; }
+  function clinicsOf(sub){
+    return C.filter(function(c){ return String(c.sub).toLowerCase()===String(sub).toLowerCase() && c.status!=='Inactive'; })
+            .sort(function(a,b){ return a.name.localeCompare(b.name); });
+  }
+  function drawClinicSel(){
+    var sel=$('clinicSel'), inp=$('clinic'), list=clinicsOf(curSub()), cur=inp.value.replace(/\s+/g,' ').trim();
+    var match=list.filter(function(c){ return c.name.toLowerCase()===cur.toLowerCase(); })[0];
+    sel.innerHTML='<option value="">Select clinic</option>'+
+      list.map(function(c){ return '<option value="'+esc(c.name)+'">'+esc(c.name)+'</option>'; }).join('')+
+      '<option value="__new__">+ Add new clinic...</option>';
+    if(match){ sel.value=match.name; inp.value=match.name; inp.style.display='none'; }
+    else if(cur||!list.length){ sel.value='__new__'; inp.style.display=''; }
+    else { sel.value=''; inp.style.display='none'; }
+  }
+  $('clinicSel').onchange=function(){
+    var v=this.value, inp=$('clinic'); this.classList.remove('bad');
+    if(v==='__new__'){ inp.value=''; inp.style.display=''; inp.focus(); }
+    else {
+      inp.style.display='none'; inp.value=v;
+      var c=clinicsOf(curSub()).filter(function(x){ return x.name===v; })[0];
+      if(c&&c.woreda){ $('woreda').value=String(c.woreda); $('woreda').classList.remove('bad'); }
+    }
+    refresh(); checkDup();
+  };
+
+  // ---- sub-city selector ----
+  var prevSub='Kolfe Keraniyo';
+  function drawSub(list, want){
+    var sel=$('subcity'), cur=want||sel.value;
+    if(!cur||cur==='__add__') cur=prevSub||'Kolfe Keraniyo';
+    sel.innerHTML=list.map(function(n){return '<option value="'+esc(n)+'">'+esc(n)+'</option>';}).join('')+'<option value="__add__">+ Add new sub-city...</option>';
+    sel.value=list.indexOf(cur)>=0?cur:(list.indexOf('Kolfe Keraniyo')>=0?'Kolfe Keraniyo':list[0]);
+    prevSub=sel.value; window._subs=list;
+    drawClinicSel();
+    drawWho();
+  }
+  var P={}, lastP=Date.now(), chosen={};
+  function whoEl(){ return $('who').style.display==='none' ? $('whoText') : $('who'); }
+  function whoValue(){ return String(whoEl().value||'').replace(/\s+/g,' ').trim(); }
+  function drawWho(){
+    var sub=$('subcity').value; if(sub==='__add__') sub=prevSub;
+    var names=P[sub]||[], sel=$('who'), txt=$('whoText'), hint=$('whoHint');
+    var draft=window._draftWho||''; window._draftWho='';
+    var keep=chosen[sub]||draft;
+    if(names.length){
+      sel.innerHTML=(names.length>1?'<option value="">Select name</option>':'')+names.map(function(n){return '<option value="'+esc(n)+'">'+esc(n)+'</option>';}).join('');
+      sel.style.display=''; txt.style.display='none'; hint.style.display='none';
+      sel.value=names.indexOf(keep)>=0?keep:(names.length===1?names[0]:'');
+    } else {
+      sel.style.display='none'; txt.style.display=''; hint.style.display='block';
+      txt.value=keep;
+    }
+    refresh();
+  }
+  function refreshPeople(){
+    if(Date.now()-lastP<20000) return;
+    lastP=Date.now();
+    run('getPeopleNow').then(function(p){ P=p||{}; drawWho(); }).catch(function(){});
+    run('getClinicsNow').then(function(c){ C=c||[]; drawClinicSel(); }).catch(function(){});
+  }
+  window.addEventListener('focus',refreshPeople);
+  document.addEventListener('visibilitychange',function(){ if(!document.hidden) refreshPeople(); });
+  $('who').addEventListener('change',function(){ var s=$('subcity').value; if(s==='__add__') s=prevSub; chosen[s]=this.value; this.classList.remove('bad'); refresh(); });
+  $('whoText').addEventListener('input',function(){ var s=$('subcity').value; if(s==='__add__') s=prevSub; chosen[s]=this.value; this.classList.remove('bad'); refresh(); });
+
+  $('subcity').onchange=function(){
+    if(this.value==='__add__'){ $('addBox').style.display='flex'; $('newSub').value=''; $('newSub').focus(); }
+    else { prevSub=this.value; $('addBox').style.display='none'; $('clinic').value=''; drawClinicSel(); drawWho(); checkDup(); }
+  };
+  $('subCancel').onclick=function(){ $('addBox').style.display='none'; $('subcity').value=prevSub; };
+  function saveSub(){
+    var n=$('newSub').value.trim(); if(!n){toast('Type the sub-city name.');return;}
+    var b=$('subSave'); b.disabled=true;
+    run('addSubCity',n).then(function(r){ b.disabled=false; drawSub(r.list,r.name); $('addBox').style.display='none'; lastP=0; refreshPeople(); })
+      .catch(function(e){ b.disabled=false; fail('The sub-city was not added',e); });
+  }
+  $('subSave').onclick=saveSub;
+  $('newSub').addEventListener('keydown',function(e){ if(e.key==='Enter'){e.preventDefault();saveSub();} });
+
+  // ---- recent ----
+  function safeUrl(u){ u=String(u||''); return /^https?:\/\//i.test(u)?u:'#'; }
+  function drawRecent(list){
+    var b=$('recList');
+    if(!list||!list.length){b.innerHTML='<p style="color:#5f6478">Nothing yet.</p>';return;}
+    b.innerHTML=list.map(function(r){return '<a href="'+esc(safeUrl(r.url))+'" target="_blank" rel="noopener"><span>'+esc(r.clinic)+(r.sub?' <small style="color:#5f6478">('+esc(r.sub)+')</small>':'')+'</span><span style="color:#5f6478">'+esc(r.date)+' &middot; '+esc(r.total)+' girls</span></a>';}).join('');
+  }
+  $('recentBtn').onclick=function(){$('recent').classList.add('show');};
+  $('recClose').onclick=function(){$('recent').classList.remove('show');};
+
+  // ---- generate ----
+  var msgs=['Copying the Tiko template','Filling in the numbers','Writing the summary','Rewriting your wording','Adding your pictures','Saving the PDF','Almost there'];
+  function realGo(){
+    if($('subcity').value==='__add__'){notify('warn','Finish adding the sub-city first',['Press Add to save the new sub-city, or Cancel to close the box.']);return;}
+    var bad=[],why=[],t=vals.newGirls+vals.revisit;
+    if(!$('clinic').value.trim()){bad.push($('clinic').style.display==='none'?'clinicSel':'clinic');why.push('Clinic name is missing. Choose a clinic from the list or add a new one.');}
+    if(!$('woreda').value){bad.push('woreda');why.push('Woreda is missing. Select a woreda from 1 to 14.');}
+    if(!$('date').value){bad.push('date');why.push('Date is missing. Pick the activation date.');}
+    if(!whoValue()){bad.push(whoEl().id);why.push('Reporting personnel is missing. Names come from the People tab of the workbook.');}
+    if(t<=0)why.push('No girls were added. Add at least one new or revisit girl, because the total cannot be 0.');
+    bad.forEach(function(id){$(id).classList.add('bad');});
+    if(bad.length||t<=0){
+      notify('error','The report cannot be created yet',why,true);
+      (bad.length?$(bad[0]):$('steps')).scrollIntoView({behavior:'smooth',block:'center'});
+      return;
+    }
+    if(payloadMB()>32){notify('error','The pictures are too large',['Together they are '+payloadMB().toFixed(1)+' MB and the limit is 32 MB. Remove one or two pictures.'],true);return;}
+    var notes=warnings(); if(!S.photos.length)notes.push('No activation pictures were added. Section 7 will show N/A.');
+    if(notes.length){confirmBox('Please check before continuing',notes,'Generate anyway').then(function(ok){if(ok)send();});return;}
+    send();
+  }
+  function send(){
+    var payload={
+      clinic:$('clinic').value.trim(), subCity:$('subcity').value, personnel:whoValue(), woreda:$('woreda').value, type:typeVal(), date:$('date').value,
+      mobilizers:vals.mobilizers, providers:vals.providers, newGirls:vals.newGirls, revisit:vals.revisit, consent:vals.consent,
+      otherDesc:$('otherDesc').value.trim(), otherAmt:Number($('otherAmt').value)||0, otherMode:$('otherMode').value,
+      incQty:Number($('incQty').value)||0, incUnit:Number($('incUnit').value)||0,
+      stockKeys:S.stockKeys, customChallenges:S.customChallenges.filter(Boolean), customRecs:S.customRecs.filter(Boolean),
+      polish:$('autoFix').checked,
+      tableau:S.tableau?{name:S.tableau.name,mime:S.tableau.mime,data:S.tableau.data}:null,
+      photos:S.photos.map(function(p){return {name:p.name,mime:p.mime,data:p.data};})
+    };
+    $('go').disabled=true; $('busy').classList.add('show'); $('bt').textContent='Creating your report';
+    var k=0; $('bs').textContent=msgs[0];
+    var tm=setInterval(function(){k=Math.min(k+1,msgs.length-1);$('bs').textContent=msgs[k];},2500);
+    run('generateReport',payload).then(function(r){
+      clearInterval(tm); $('busy').classList.remove('show'); $('go').disabled=false;
+      $('dn').textContent=r.name; $('lOpen').href=r.url; $('lPdf').href=r.pdfUrl; $('lDocx').href=r.docxUrl; $('lFolder').href=r.folderUrl;
+      var lm=$('logmsg'), ls=$('lSheet');
+      if(r.logged){ lm.style.color='#1f9d55'; lm.textContent='Saved in the workbook, row '+r.logRow+'.'; ls.href=r.workbookUrl; ls.style.display='block'; }
+      else { lm.style.color='#d93a3a'; lm.textContent='The report was created, but it was not saved in the workbook.'; ls.style.display='none';
+             notify('warn','Report created, but not saved in the workbook',[r.logError||'The reason is unknown.'],true); }
+      if(r.notes&&r.notes.length)notify('warn','Report created, with notes',r.notes,true);
+      $('done').classList.add('show');
+      run('getInit').then(function(i){ C=i.clinics||[]; drawClinicSel(); drawRecent(i.recent); }).catch(function(){});
+    }).catch(function(e){
+      clearInterval(tm); $('busy').classList.remove('show'); $('go').disabled=false;
+      fail('The report could not be created',e);
+    });
+  }
+
+  // the wording rewrite now happens on the server while the report is built
+  $('go').onclick=realGo;
+
+  // ---- start ----
+  drawLists(); drawThumbs(); load(); drawLists(); refresh();
+  run('getLogo').then(function(u){ if(u){ $('logo').src=u; $('logo').style.display='block'; } }).catch(function(){});
+  run('getInit').then(function(i){
+    C=i.clinics||[];
+    window._stock=i.stock; P=i.people||{}; lastP=Date.now();
+    if(i.subCities&&i.subCities.length) drawSub(i.subCities, window._draftSub||undefined);
+    drawStock(i.stock); drawRecent(i.recent); S.aiReady=i.aiReady!==false;
+    if(i.appUrl){ $('dashBtn').href=i.appUrl+'?page=workbook'; $('dashBtn').style.display='inline-block'; }
+    if(!S.aiReady){ $('aiNote').textContent=AI_HELP; $('aiAll').classList.add('off'); $('aiRec').classList.add('off'); }
+  }).catch(function(){
+    window._stock=[{key:'revisit',label:'Mostly revisit girls'},{key:'receipt',label:'Receipt problem'},{key:'gps',label:'GPS location problem'}]; drawStock(window._stock);
+    drawClinicSel();
+  });
+})();
+</script>
+</body>
+</html>
